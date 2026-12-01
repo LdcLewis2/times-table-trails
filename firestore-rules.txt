@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    // A teacher is anyone signed in with a confirmed school email address.
+    function teacher() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && myEmail().matches('.*@lambrookschool[.]co[.]uk');
+    }
+    // Admins are listed in the admins collection, one document per email address.
+    function admin() {
+      return teacher() && exists(/databases/$(database)/documents/admins/$(myEmail()));
+    }
+    function classDoc(code) {
+      return get(/databases/$(database)/documents/classes/$(code)).data;
+    }
+    // The teacher who owns something, or any admin.
+    function runs(data) {
+      return teacher() && (data.owner == request.auth.uid || admin());
+    }
+
+    match /admins/{email} {
+      allow get: if teacher() && (email == myEmail() || admin());
+      allow list, create, update, delete: if admin();
+    }
+
+    match /teachers/{uid} {
+      allow get: if teacher();
+      allow list: if admin();
+      allow create, update: if teacher() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.email == myEmail();
+    }
+
+    // Each player's account: their progress, and which classes and teachers they belong to.
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid
+        || (teacher() && request.auth.uid in resource.data.teachers)
+        || admin());
+      allow list: if admin();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['username', 'name', 'classes', 'teachers', 'state', 'rev', 'createdAt', 'updatedAt'])
+        && request.resource.data.username == request.auth.token.email.split('@')[0]
+        && request.resource.data.classes.size() == 0
+        && request.resource.data.teachers.size() == 0;
+      // The player saves their own progress.
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['username', 'name', 'classes', 'teachers', 'state', 'rev', 'createdAt', 'updatedAt'])
+        && request.resource.data.username == resource.data.username;
+      // Their teacher can move progress onto the account, or remove them from a class.
+      allow update: if teacher()
+        && (request.auth.uid in resource.data.teachers || admin())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'rev', 'updatedAt', 'classes', 'teachers']);
+    }
+
+    // Classes. The document name is the class code pupils type to join.
+    match /classes/{code} {
+      allow get: if signedIn();
+      allow list: if teacher() && (resource.data.owner == request.auth.uid || admin());
+      allow create: if teacher()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'teacherName', 'joinOpen', 'createdAt']);
+      allow update: if runs(resource.data) && request.resource.data.owner == resource.data.owner;
+      allow delete: if runs(resource.data);
+
+      match /members/{uid} {
+        allow create: if signedIn() && request.auth.uid == uid
+          && classDoc(code).joinOpen == true
+          && request.resource.data.keys().hasOnly(['name', 'username', 'joinedAt']);
+        allow get: if (signedIn() && request.auth.uid == uid) || runs(classDoc(code));
+        allow list: if runs(classDoc(code));
+        allow delete: if (signedIn() && request.auth.uid == uid) || runs(classDoc(code));
+      }
+    }
+
+    // Tests. The document name is the 6-digit game code.
+    match /tests/{code} {
+      allow get: if signedIn();
+      allow list: if teacher() && (resource.data.owner == request.auth.uid || admin());
+      allow create: if teacher()
+        && request.resource.data.owner == classDoc(request.resource.data.classId).owner
+        && runs(classDoc(request.resource.data.classId));
+      allow update, delete: if runs(resource.data);
+
+      function test() {
+        return get(/databases/$(database)/documents/tests/$(code)).data;
+      }
+      function inClass() {
+        return exists(/databases/$(database)/documents/classes/$(test().classId)/members/$(request.auth.uid));
+      }
+
+      // A pupil in the class adds their own result while the test is open.
+      // With one go allowed, the result is saved under their own id, so a second go is refused.
+      match /results/{rid} {
+        allow create: if signedIn()
+          && test().open == true
+          && inClass()
+          && request.resource.data.uid == request.auth.uid
+          && (rid == request.auth.uid || (test().multi == true && rid.matches(request.auth.uid + '_[0-9]+')))
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'correct', 'wrong', 'time', 'total', 'cpm', 'missed', 'at'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.correct is int
+          && request.resource.data.correct >= 0
+          && request.resource.data.correct <= 3000
+          && request.resource.data.wrong is int
+          && request.resource.data.wrong >= 0
+          && request.resource.data.time is number
+          && request.resource.data.cpm is number
+          && request.resource.data.missed is list
+          && request.resource.data.missed.size() <= 80;
+        allow read, delete: if runs(test());
+      }
+
+      // Shows the teacher who is waiting or playing.
+      match /joined/{uid} {
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name', 'at'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 40;
+        allow read, delete: if runs(test());
+      }
+    }
+  }
+}

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Times Table Trails: teacher page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Figtree:wght@400..800&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#EAF1E6;--ink:#16332D;--muted:#4D675F;--card:#FBFDF8;--line:#C9D8C6;--edge:#9DB39A;
+  --accent:#2F6F96;--accent-deep:#245A7B;--sage:#CFE2CB;--map:#DCE9D6;--sun:#E9A93B;--bad:#A5403E;
+  --s1:#2378B5;--s2:#C8641B;
+  --head:"Fraunces","Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --body:"Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{font-family:var(--body);color:var(--ink);font-size:16px;line-height:1.45}
+#app{max-width:1100px;margin:0 auto;padding:24px 28px 48px}
+h1{font-family:var(--head);font-weight:600;font-size:2rem;line-height:1.15;margin:0}
+h2{font-family:var(--head);font-weight:600;font-size:1.35rem;margin:26px 0 10px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}.small{font-size:.87rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:0;border-radius:22px;background:var(--accent);color:#fff;padding:0 20px;min-height:44px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--accent-deep)}
+.btn.quiet{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.quiet:hover{border-color:var(--ink)}
+.btn.danger{background:var(--card);color:var(--bad);border:1px solid var(--line)}
+.btn.link{background:none;color:var(--accent-deep);padding:0;min-height:0;text-decoration:underline;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:0 18px;min-height:44px;font-weight:800}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.box{max-width:420px;margin:10vh auto 0;text-align:center}
+.box input{width:100%;margin:6px 0 12px}
+label{font-weight:700}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{border:1px solid var(--edge);border-radius:10px;padding:9px 11px;background:#fff;max-width:100%}
+textarea{width:100%;min-height:220px;line-height:1.4}
+.field{margin-bottom:16px}
+.field>label,.field>.lab{display:block;margin-bottom:5px;font-weight:700}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-width:520px}
+.tables label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:800;cursor:pointer}
+.tables input{accent-color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
+th{font-size:.82rem;color:var(--muted);font-weight:700}
+td.n,th.n{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--map)}
+.tscroll{overflow-x:auto}
+.code{font-family:var(--head);font-weight:600;font-size:4rem;line-height:1;letter-spacing:.06em}
+.codebox{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.tag{display:inline-block;border-radius:10px;padding:1px 10px;font-size:.82rem;font-weight:800}
+.tag.open{background:var(--sage)}.tag.closed{background:#E3E3DD;color:#4a4a44}
+.tag.play{background:#F6E3BC}.tag.done{background:var(--sage)}.tag.none{color:var(--muted);padding:0;font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.stat b{display:block;font-family:var(--head);font-weight:600;font-size:1.9rem;line-height:1.1}
+.stat span{font-size:.87rem;color:var(--muted)}
+.missed{display:flex;gap:8px;flex-wrap:wrap}
+.missed span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 12px;font-weight:700}
+.missed i{font-style:normal;color:var(--muted);font-weight:400}
+.err{color:var(--bad);font-weight:700}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;align-items:start}
+.note{background:var(--sage);border-radius:12px;padding:8px 14px;display:inline-block;font-weight:700}
+.chartwrap{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:6px 10px;font-size:.82rem;transform:translate(-50%,-125%);white-space:nowrap;display:none}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.87rem;margin:4px 0 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+@media (max-width:640px){#app{padding:16px}.code{font-size:2.8rem}}
+
+/* type: Fraunces for titles and big numbers, Figtree for everything else */
+h1{letter-spacing:-.015em}
+h1,h2,.q,.ans,.bigtime,.big,.dot,.total b,.empty,.code,.stat b{font-variant-numeric:lining-nums tabular-nums}
+.scope{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--card)}
+.scope button{border:0;background:none;padding:0 16px;min-height:42px;font-weight:700}
+.scope button.on{background:var(--accent);color:#fff}
+.box label{display:block;font-weight:700}
+.box h2{font-size:1.25rem}
+h3{font-family:var(--head);font-weight:600;font-size:1.1rem}
+a.btn{text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+const CFG={apiKey:"AIzaSyDaTN1a_13rnJG_3j-ioDV7su2t7d_uAuQ",authDomain:"times-table-eaff3.firebaseapp.com",projectId:"times-table-eaff3",storageBucket:"times-table-eaff3.firebasestorage.app",messagingSenderId:"486099246072",appId:"1:486099246072:web:569951b854b5c828a0540d"};
+// Teacher accounts need a school email address. The domain is checked against this fingerprint
+// here, and enforced for real by the database rules.
+const SCHOOL='fe7a8e6c3eceee1893d1ffacc8c9d71c4888d82beef209c24819b5e11e661228';
+const app=document.getElementById('app');
+const $=(s,r)=>(r||document).querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=(ms,long)=>new Date(ms).toLocaleString('en-GB',long?{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short'});
+const fmtTime=s=>{s=Math.round(s*10)/10;if(s<60)return s.toFixed(1)+'s';const m=Math.floor(s/60),r=(s-m*60).toFixed(1);return m+':'+(r<10?'0':'')+r;};
+const one=n=>(Math.round(n*10)/10).toFixed(1);
+const codeFmt=c=>/^[0-9]+$/.test(c)?String(c).slice(0,3)+' '+String(c).slice(3):c;
+const FV=()=>firebase.firestore.FieldValue;
+const CHN={sprint:['100m Sprint',1],fivek:['5k',1],marathon:['Marathon',1],two:['2 Minute Challenge',0],five:['5 Minute Challenge',0]};
+let db,auth,me=null,classes=[],tests=[],tab='classes',scope='mine',unsubs=[],cache={},live=null,track={classId:'',pupil:''},SIGNUP_NAME=null;
+
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function schoolEmail(e){const at=String(e||'').toLowerCase().trim().split('@');return at.length===2&&!!at[0]&&(await sha(at[1]))===SCHOOL;}
+function stopLive(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];live=null;}
+const mine=x=>x.owner===me.uid;
+const shown=list=>scope==='all'&&me.admin?list:list.filter(mine);
+const byName=(a,b)=>String(a.name).localeCompare(String(b.name));
+
+/* ---------- data ---------- */
+async function loadAll(){
+  const cq=me.admin?db.collection('classes'):db.collection('classes').where('owner','==',me.uid);
+  const tq=me.admin?db.collection('tests'):db.collection('tests').where('owner','==',me.uid);
+  const [c,t]=await Promise.all([cq.get(),tq.get()]);
+  classes=c.docs.map(d=>Object.assign({code:d.id},d.data())).filter(x=>x.owner).sort(byName);
+  tests=t.docs.map(d=>Object.assign({code:d.id},d.data())).filter(x=>x.owner&&x.classId).sort((a,b)=>b.createdAt-a.createdAt);
+}
+async function resultsFor(code,fresh){
+  if(!cache[code]||fresh)cache[code]=(await db.collection('tests').doc(code).collection('results').get()).docs.map(d=>d.data());
+  return cache[code];
+}
+async function membersOf(code){return(await db.collection('classes').doc(code).collection('members').get()).docs.map(d=>Object.assign({uid:d.id},d.data())).sort(byName);}
+const key=r=>r.uid||r.name;
+// one counted attempt per pupil: the first go, or the fastest when more than one go is allowed
+function chosen(test,results){
+  const by={};
+  results.slice().sort((a,b)=>a.at-b.at).forEach(r=>{const k=key(r),c=by[k];if(!c){by[k]=Object.assign({goes:1},r);return;}
+    c.goes++;if(test.multi&&r.cpm>c.cpm){const g=c.goes;by[k]=Object.assign({goes:g},r);}});
+  return by;
+}
+const accuracy=r=>(r.correct+r.wrong)?Math.round(r.correct/(r.correct+r.wrong)*100):0;
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function describe(t){
+  const tb=t.tables.length===12?'All tables':t.tables.join(', ')+' times table'+(t.tables.length>1?'s':'');
+  const len=t.count&&t.secs?t.count+' questions or '+fmtTime(t.secs)+', whichever comes first':t.count?t.count+' questions':fmtTime(t.secs)+' time limit';
+  return tb+(t.division?', with division':', multiplying only')+'. '+len+'. '+(t.start==='live'?'Live start'+(t.late?', late entry allowed':', no late entry'):'Staggered start')+(t.multi?'. More than one go allowed':'')+'.';
+}
+function summary(st){
+  const tb=(st&&st.tables)||{},v=Object.values(tb);
+  return{trophies:v.filter(x=>x.trophy).length,levels:v.reduce((n,x)=>n+(x.trophy?12:x.passed||0),0),total:(st&&st.total)||0};
+}
+
+/* ---------- sign in and sign up ---------- */
+function authPage(mode,msg,keep){
+  keep=keep||{};const up=mode==='signup';
+  app.innerHTML=`<div class="box"><h1>Times Table Trails</h1><p class="muted">Teacher page</p>
+  <form id="lf" class="card" style="text-align:left;margin-top:16px"><h2 style="margin:0 0 12px">${up?'Create a teacher account':'Sign in'}</h2>
+  ${up?`<label for="nm">Your name, as pupils will see it</label><input id="nm" type="text" maxlength="40" placeholder="For example Mrs Patel" value="${esc(keep.nm||'')}" required>`:''}
+  <label for="em">School email address</label><input id="em" type="email" autocomplete="username" value="${esc(keep.em||'')}" required>
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}" required>
+  ${up?'<label for="pw2">Type the password again</label><input id="pw2" type="password" autocomplete="new-password" required>':''}
+  <p class="err small" role="alert" style="min-height:1.3em">${msg||''}</p>
+  <div class="row"><button class="btn">${up?'Create account':'Sign in'}</button>${up?'':'<button type="button" class="btn link" id="fp">Forgot password</button>'}</div>
+  <p style="margin:14px 0 0">${up?'Already have an account?':'New teacher?'} <button type="button" class="btn link" data-act="${up?'showLogin':'showSignup'}">${up?'Sign in':'Create a teacher account'}</button></p></form>
+  <p class="small" style="margin-top:14px"><a href="index.html">Pupil game</a></p></div>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();
+    const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,nm=up?$('#nm').value.trim():'',k={em,nm};
+    if(up){
+      if(!nm)return authPage(mode,'Type your name.',k);
+      if(!(await schoolEmail(em)))return authPage(mode,'This email address can\'t be used for a teacher account. Use your school email address.',k);
+      if(pw.length<8)return authPage(mode,'Use at least 8 characters for your password.',k);
+      if(pw!==$('#pw2').value)return authPage(mode,'The two passwords are different. Type them again.',k);
+      SIGNUP_NAME=nm;
+      try{const c=await auth.createUserWithEmailAndPassword(em,pw);try{await c.user.sendEmailVerification();}catch(x){}}
+      catch(err){SIGNUP_NAME=null;const c=err.code||'';authPage(mode,c==='auth/email-already-in-use'?'There is already an account for that email. Sign in instead.':c==='auth/weak-password'?'Choose a longer password.':c==='auth/network-request-failed'?'Could not connect. Check the internet.':'Could not create the account. Try again.',k);}
+      return;
+    }
+    auth.signInWithEmailAndPassword(em,pw).catch(err=>authPage(mode,err.code==='auth/too-many-requests'?'Too many tries. Wait a few minutes, then try again.':err.code==='auth/network-request-failed'?'Could not connect. Check the internet.':'That email or password is not right.',k));
+  };
+  const fp=$('#fp');if(fp)fp.onclick=()=>{const em=$('#em').value.trim();if(!em)return authPage(mode,'Type your email first, then press Forgot password.');auth.sendPasswordResetEmail(em).then(()=>authPage(mode,'If there is an account for that email, a reset link is on its way.',{em})).catch(()=>authPage(mode,'If there is an account for that email, a reset link is on its way.',{em}));};
+}
+function verifyPage(u,msg){
+  app.innerHTML=`<div class="box"><h1>Check your email</h1><div class="card" style="text-align:left;margin-top:16px"><p>We sent a link to <b>${esc(u.email)}</b>. Open it to confirm the address, then come back and press Continue.</p><p class="muted small">It can take a few minutes, and may land in junk mail.</p>
+  <p class="err small" role="alert" style="min-height:1.3em">${msg||''}</p><div class="row"><button class="btn" data-act="verified">Continue</button><button class="btn quiet" data-act="resendVerify">Send the link again</button><button class="btn link" data-act="signout">Sign out</button></div></div></div>`;
+}
+function blocked(){
+  app.innerHTML='<div class="box"><h1>Teacher page</h1><div class="card" style="margin-top:16px"><p>This account can\'t use the teacher page.</p><div class="row" style="justify-content:center"><button class="btn" data-act="signout">Sign out</button><a class="btn quiet" href="index.html">Go to the pupil game</a></div></div></div>';
+}
+function namePage(u){
+  app.innerHTML=`<div class="box"><h1>One more thing</h1><form id="nf" class="card" style="text-align:left;margin-top:16px"><label for="nm">Your name, as pupils will see it</label><input id="nm" type="text" maxlength="40" placeholder="For example Mrs Patel" required><div class="row"><button class="btn">Continue</button></div></form></div>`;
+  $('#nf').onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim();if(v){SIGNUP_NAME=v;enter(u);}};
+}
+async function enter(u){
+  app.innerHTML='<div class="box"><p class="muted">Loading…</p></div>';
+  if(!(await schoolEmail(u.email)))return blocked();
+  if(!u.emailVerified)return verifyPage(u);
+  try{
+    await u.getIdToken(true);
+    const tref=db.collection('teachers').doc(u.uid),[t,a]=await Promise.all([tref.get(),db.collection('admins').doc(u.email.toLowerCase()).get()]);
+    let name=t.exists?t.data().name:SIGNUP_NAME;
+    if(!name)return namePage(u);
+    if(!t.exists)await tref.set({name,email:u.email.toLowerCase(),createdAt:Date.now()});
+    SIGNUP_NAME=null;me={uid:u.uid,email:u.email.toLowerCase(),name,admin:a.exists};
+    await loadAll();show();
+  }catch(e){fail(e);}
+}
+function fail(e){
+  app.innerHTML=`<div class="box"><h1>Something went wrong</h1><p class="err" style="margin-top:12px">${esc(e&&e.message||e)}</p><p class="muted small">If this mentions permissions, check the latest database rules have been published.</p><div class="row" style="justify-content:center"><button class="btn" data-act="reload">Try again</button><button class="btn quiet" data-act="signout">Sign out</button></div></div>`;
+}
+
+/* ---------- shell ---------- */
+function shell(inner){
+  const t=(id,label)=>`<button class="tab ${tab===id?'on':''}" data-act="tab" data-arg="${id}">${label}</button>`;
+  const sc=me.admin&&tab!=='admins'?`<div class="scope" role="group" aria-label="Whose classes to show"><button class="${scope==='mine'?'on':''}" data-act="scope" data-arg="mine">My classes</button><button class="${scope==='all'?'on':''}" data-act="scope" data-arg="all">Every class</button></div>`:'';
+  app.innerHTML=`<div class="top"><div><h1>Times Table Trails</h1><span class="muted">${esc(me.name)}${me.admin?', admin':''}</span></div><div class="row"><a class="btn quiet" href="index.html">Pupil game</a><button class="btn quiet" data-act="signout">Sign out</button></div></div>
+  <div class="tabs">${t('classes','Classes')}${t('tests','Tests')}${t('track','Tracking')}${me.admin?t('admins','Admins'):''}${sc}</div>${inner}`;
+}
+function show(msg){stopLive();({classes:viewClasses,tests:viewTests,track:viewTrack,admins:viewAdmins})[tab](msg);}
+const ownerCell=x=>scope==='all'&&me.admin?`<td>${esc(x.teacherName||'')}</td>`:'';
+const ownerHead=()=>scope==='all'&&me.admin?'<th>Teacher</th>':'';
+
+/* ---------- classes ---------- */
+function viewClasses(msg){
+  const list=shown(classes);
+  const rows=list.map(c=>`<tr class="click" data-act="openClass" data-arg="${c.code}"><td><b>${esc(c.name)}</b></td>${ownerCell(c)}<td>${c.code}</td><td><span class="tag ${c.joinOpen?'open':'closed'}">${c.joinOpen?'Taking new pupils':'Closed to new pupils'}</span></td></tr>`).join('');
+  shell(`${msg?`<p class="note">${esc(msg)}</p>`:''}<div class="row" style="margin:14px 0"><button class="btn" data-act="newClass">Add a class</button></div>
+  <div class="card tscroll">${list.length?`<table><tr><th>Class</th>${ownerHead()}<th>Class code</th><th>Joining</th></tr>${rows}</table>`:'<p class="muted" style="margin:0">No classes yet. Add one, then give pupils its class code.</p>'}</div>`);
+}
+async function freeCode(col,letters){
+  const A='ABCDEFGHJKMNPQRSTUVWXYZ';
+  for(let i=0;i<10;i++){const code=letters?Array.from({length:6},()=>A[Math.floor(Math.random()*A.length)]).join(''):String(100000+Math.floor(Math.random()*900000));
+    if(!(await db.collection(col).doc(code).get()).exists)return code;}
+  throw new Error('Could not find a free code. Try again.');
+}
+function newClass(){
+  shell(`<h2>Add a class</h2><form id="cf" class="card"><div class="field"><label for="cn">Class name</label><input id="cn" type="text" maxlength="40" placeholder="For example 5A maths" style="width:320px" required></div>
+  <div class="row"><button class="btn">Create the class</button><button type="button" class="btn quiet" data-act="tab" data-arg="classes">Cancel</button></div></form>`);
+  $('#cf').onsubmit=async e=>{e.preventDefault();const name=$('#cn').value.trim();if(!name)return;
+    try{const code=await freeCode('classes',true),c={name,owner:me.uid,teacherName:me.name,joinOpen:true,createdAt:Date.now()};
+      await db.collection('classes').doc(code).set(c);classes.push(Object.assign({code},c));classes.sort(byName);openClass(code);}catch(err){fail(err);}};
+}
+function openClass(code){
+  stopLive();const c=classes.find(x=>x.code===code);if(!c)return viewClasses();
+  live={kind:'class',code,members:[],users:{},sel:null,move:null};
+  shell(`<button class="btn link" data-act="tab" data-arg="classes">‹ All classes</button>
+  <div class="card codebox" style="margin-top:10px"><div><p class="muted" style="margin:0">Class code for ${esc(c.name)}${mine(c)?'':', '+esc(c.teacherName||'')}</p><div class="code">${c.code}</div><p class="muted small" style="margin:6px 0 0">Pupils press Join with a code on their home screen and type this code. They only need to do it once.</p></div>
+  <div class="row"><span class="tag ${c.joinOpen?'open':'closed'}">${c.joinOpen?'Taking new pupils':'Closed to new pupils'}</span><button class="btn quiet" data-act="toggleJoin" data-arg="${code}">${c.joinOpen?'Stop new pupils joining':'Let new pupils join'}</button><button class="btn quiet" data-act="renameClass" data-arg="${code}">Rename</button><button class="btn danger" data-act="deleteClass" data-arg="${code}">Delete class</button></div></div>
+  <div id="live"></div>`);
+  unsubs.push(db.collection('classes').doc(code).collection('members').onSnapshot(async s=>{
+    if(!live||live.code!==code)return;live.members=s.docs.map(d=>Object.assign({uid:d.id},d.data())).sort(byName);drawClass(c);
+    await Promise.all(live.members.filter(m=>!(m.uid in live.users)).map(m=>db.collection('users').doc(m.uid).get().then(d=>{if(live)live.users[m.uid]=d.exists?d.data():null;}).catch(()=>{if(live)live.users[m.uid]=null;})));
+    if(live&&live.code===code)drawClass(c);
+  },fail));
+  drawClass(c);
+}
+function drawClass(c){
+  const el=$('#live');if(!el||!live)return;
+  const rows=live.members.map(m=>{const u=live.users[m.uid],loaded=m.uid in live.users;
+    if(!loaded)return `<tr><td><b>${esc(m.name)}</b> <span class="muted small">${esc(m.username)}</span></td><td colspan="4" class="muted small">Loading…</td></tr>`;
+    if(!u)return `<tr><td><b>${esc(m.name)}</b> <span class="muted small">${esc(m.username)}</span></td><td colspan="4" class="muted small">Progress not available yet. It appears once the pupil next opens the game.</td></tr>`;
+    const k=summary(u.state);
+    return `<tr class="click" data-act="pickPupil" data-arg="${m.uid}"><td><b>${esc(u.name||m.name)}</b> <span class="muted small">${esc(m.username)}</span>${live.sel===m.uid?' <span class="tag open">Showing</span>':''}</td><td class="n">${k.trophies} of 12</td><td class="n">${k.levels} of 144</td><td class="n">${k.total.toLocaleString('en-GB')}</td><td class="n">${u.updatedAt?fmtDate(u.updatedAt):''}</td></tr>`;}).join('');
+  const sel=live.sel&&live.users[live.sel],m=live.sel&&live.members.find(x=>x.uid===live.sel);
+  el.innerHTML=`<div class="row" style="justify-content:space-between;margin:14px 0"><div class="stat" style="min-width:180px"><b>${live.members.length}</b><span>pupils in this class</span></div><button class="btn quiet" data-act="refreshClass">Refresh progress</button></div>
+  <div class="card tscroll">${live.members.length?`<table><tr><th>Pupil</th><th class="n">Missions complete</th><th class="n">Levels passed</th><th class="n">Correct answers, all time</th><th class="n">Last played</th></tr>${rows}</table><p class="muted small" style="margin:10px 0 0">Click a pupil to see everything, or to help with a forgotten password.</p>`:'<p class="muted" style="margin:0">No pupils yet. Give them the class code above.</p>'}</div>
+  ${sel&&m?pupilDetail(m,sel):''}`;
+}
+function pupilDetail(m,u){
+  const st=u.state||{},tb=st.tables||{},k=summary(st);
+  const trows=Array.from({length:12},(_,i)=>{const x=tb[i+1]||{};return `<tr><td><b>${i+1} times table</b></td><td class="n">${x.trophy?'Complete':(x.passed||0)+' of 12 levels'}</td><td class="n">${x.best!=null?fmtTime(x.best):''}</td></tr>`;}).join('');
+  const crow=Object.keys(CHN).map(t=>{const l=(st.attempts||[]).filter(a=>a.type===t),race=CHN[t][1],v=x=>x==null?'':race?fmtTime(x):x+' correct';
+    const best=l.length?(race?Math.min(...l.map(a=>a.value)):Math.max(...l.map(a=>a.value))):null;
+    return `<tr><td><b>${CHN[t][0]}</b></td><td class="n">${l.length}</td><td class="n">${v(l.length?l[0].value:null)}</td><td class="n">${v(best)}</td></tr>`;}).join('');
+  const nrows=Array.from({length:12},(_,i)=>{const n=(st.nums||{})[i+1]||{c:0,h:''},len=(n.h||'').length,acc=len?Math.round((n.h.split('1').length-1)/len*100):null;
+    return `<tr><td><b>${i+1}</b></td><td class="n">${n.c||0}</td><td class="n">${acc!=null?acc+'% of the last '+len:''}</td></tr>`;}).join('');
+  const others=live.members.filter(x=>x.uid!==m.uid&&live.users[x.uid]);
+  return `<h2>${esc(u.name||m.name)} <span class="muted small" style="font-family:var(--body);font-weight:600">username ${esc(m.username)}</span></h2>
+  <p class="muted">${k.total.toLocaleString('en-GB')} questions answered correctly in total.${u.updatedAt?' Last saved '+fmtDate(u.updatedAt,1)+'.':''}</p>
+  <div class="cols3"><div class="card tscroll"><table><tr><th>Mission</th><th class="n">Progress</th><th class="n">Master time</th></tr>${trows}</table></div>
+  <div class="card tscroll"><table><tr><th>Challenge</th><th class="n">Goes</th><th class="n">First</th><th class="n">Best</th></tr>${crow}</table></div>
+  <div class="card tscroll"><table><tr><th>Number</th><th class="n">Questions answered</th><th class="n">Accuracy</th></tr>${nrows}</table></div></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin:0 0 6px">Forgotten password</h3><p class="muted small">If this pupil forgot their password and made a new account, ask them to join this class with the new account. Then open the <b>new</b> account here and move the old progress onto it.</p>
+  ${others.length?`<div class="row"><label for="mvsrc">Move progress from</label><select id="mvsrc">${others.map(o=>`<option value="${o.uid}">${esc(live.users[o.uid].name||o.name)} (${esc(o.username)})</option>`).join('')}</select><button class="btn quiet" data-act="moveProgress" data-arg="${m.uid}">Move onto ${esc(m.username)}</button></div>`:'<p class="muted small" style="margin:0">There are no other pupils in this class to move progress from.</p>'}
+  <div class="row" style="margin-top:14px"><button class="btn danger" data-act="removePupil" data-arg="${m.uid}">Remove ${esc(u.name||m.name)} from this class</button></div></div>`;
+}
+
+/* ---------- tests ---------- */
+function viewTests(msg){
+  const list=shown(tests);
+  const rows=list.map(t=>`<tr class="click" data-act="openTest" data-arg="${t.code}"><td><b>${esc(t.title)}</b></td><td>${esc(t.className)}</td>${ownerCell(t)}<td>${codeFmt(t.code)}</td><td>${fmtDate(t.createdAt)}</td><td><span class="tag ${t.open?'open':'closed'}">${t.open?'Open':'Closed'}</span></td></tr>`).join('');
+  shell(`${msg?`<p class="note">${esc(msg)}</p>`:''}<div class="row" style="margin:14px 0"><button class="btn" data-act="newTest">Set a new test</button></div>
+  <div class="card tscroll">${list.length?`<table><tr><th>Test</th><th>Class</th>${ownerHead()}<th>Join code</th><th>Set on</th><th>Status</th></tr>${rows}</table>`:`<p class="muted" style="margin:0">${classes.some(mine)?'No tests yet. Set one and give pupils the join code.':'Start by adding a class on the Classes tab, then set a test.'}</p>`}</div>`);
+}
+function newTest(){
+  const opts=shown(classes);
+  if(!opts.length){tab='classes';return viewClasses('Add a class first, then you can set a test.');}
+  let tb='';for(let i=1;i<=12;i++)tb+=`<label><input type="checkbox" name="tb" value="${i}" checked>${i}×</label>`;
+  shell(`<h2>Set a new test</h2><form id="nf" class="card">
+  <div class="field"><label for="tt">Name of the test</label><input id="tt" type="text" maxlength="60" value="Weekly check" style="width:320px"></div>
+  <div class="field"><label for="tc">Class</label><select id="tc">${opts.map(c=>`<option value="${c.code}">${esc(c.name)}${mine(c)?'':' ('+esc(c.teacherName||'')+')'}</option>`).join('')}</select></div>
+  <div class="field"><span class="lab">Times tables</span><div class="tables">${tb}</div><div class="row" style="margin-top:8px"><button type="button" class="btn link" data-act="tbAll">Tick all</button><button type="button" class="btn link" data-act="tbNone">Clear all</button></div></div>
+  <div class="field"><label><input type="checkbox" id="td" checked> Include division questions</label></div>
+  <div class="field"><span class="lab">Length</span>
+    <div class="row"><label><input type="checkbox" id="uq" checked> Stop after this many correct answers:</label><input id="tq" type="number" min="5" max="200" value="30" style="width:90px"></div>
+    <div class="row" style="margin-top:8px"><label><input type="checkbox" id="ut"> Stop after this many minutes:</label><input id="tm" type="number" min="0.5" max="20" step="0.5" value="2" style="width:90px"></div>
+    <p class="muted small" style="margin-top:8px">Tick one or both. With both, the game ends at whichever comes first.</p></div>
+  <div class="field"><span class="lab">Start</span>
+    <div><label><input type="radio" name="st" value="staggered" checked> Staggered start: each pupil begins as soon as they join</label></div>
+    <div style="margin-top:6px"><label><input type="radio" name="st" value="live"> Live start: pupils wait, and everyone begins when you press Start</label></div>
+    <div id="lateRow" style="margin:8px 0 0 26px;display:none"><label><input type="checkbox" id="tl" checked> Let pupils join after the game has started</label></div></div>
+  <div class="field"><label><input type="checkbox" id="tx"> Let pupils have more than one go (their fastest counts)</label></div>
+  <div class="row"><button class="btn">Create the join code</button><button type="button" class="btn quiet" data-act="tab" data-arg="tests">Cancel</button></div></form>`);
+  app.querySelectorAll('[name=st]').forEach(r=>r.onchange=()=>{$('#lateRow').style.display=$('[name=st]:checked').value==='live'?'block':'none';});
+  $('#nf').onsubmit=async e=>{e.preventDefault();
+    const tables=[...app.querySelectorAll('[name=tb]:checked')].map(i=>+i.value);if(!tables.length)return alert('Tick at least one times table.');
+    const useQ=$('#uq').checked,useT=$('#ut').checked;if(!useQ&&!useT)return alert('Tick a number of questions, a time limit, or both.');
+    const c=classes.find(x=>x.code===$('#tc').value),liveStart=$('[name=st]:checked').value==='live';
+    const t={title:$('#tt').value.trim()||'Times table test',classId:c.code,className:c.name,owner:c.owner,teacherName:c.teacherName||me.name,tables,division:$('#td').checked,
+      count:useQ?Math.min(200,Math.max(5,Math.round(+$('#tq').value||30))):0,secs:useT?Math.min(1200,Math.max(30,Math.round((+$('#tm').value||2)*60))):0,
+      start:liveStart?'live':'staggered',late:liveStart?$('#tl').checked:true,started:0,multi:$('#tx').checked,open:true,createdAt:Date.now()};
+    try{const code=await freeCode('tests',false);await db.collection('tests').doc(code).set(t);tests.unshift(Object.assign({code},t));openTest(code);}catch(err){fail(err);}};
+}
+function openTest(code){
+  stopLive();const t=tests.find(x=>x.code===code);if(!t)return viewTests();
+  live={kind:'test',code,results:[],joined:[],members:[]};
+  shell(`<button class="btn link" data-act="tab" data-arg="tests">‹ All tests</button>
+  <div class="card codebox" style="margin-top:10px"><div><p class="muted" style="margin:0">Join code for ${esc(t.title)}, ${esc(t.className)}</p><div class="code">${codeFmt(code)}</div><p class="muted small" style="margin:6px 0 0">Pupils press Join with a code on their home screen and type this code. ${esc(describe(t))}</p></div>
+  <div class="row"><span class="tag ${t.open?'open':'closed'}">${t.open?'Open':'Closed'}</span><button class="btn quiet" data-act="toggleTest" data-arg="${code}">${t.open?'Close this test':'Reopen this test'}</button><button class="btn quiet" data-act="exportTest" data-arg="${code}">Export to Excel</button><button class="btn danger" data-act="deleteTest" data-arg="${code}">Delete</button></div></div><div id="live"></div>`);
+  const ref=db.collection('tests').doc(code);
+  unsubs.push(db.collection('classes').doc(t.classId).collection('members').onSnapshot(s=>{if(!live||live.code!==code)return;live.members=s.docs.map(d=>Object.assign({uid:d.id},d.data())).sort(byName);drawLive(t);},()=>{}));
+  unsubs.push(ref.collection('results').onSnapshot(s=>{if(!live||live.code!==code)return;live.results=s.docs.map(d=>d.data());cache[code]=live.results;drawLive(t);},fail));
+  unsubs.push(ref.collection('joined').onSnapshot(s=>{if(!live||live.code!==code)return;live.joined=s.docs.map(d=>d.id);drawLive(t);},fail));
+  drawLive(t);
+}
+function roster(members,by){
+  const r=members.map(m=>({k:m.uid,name:m.name}));
+  Object.values(by).forEach(x=>{if(!r.some(y=>y.k===key(x)))r.push({k:key(x),name:x.name});});
+  return r;
+}
+function drawLive(t){
+  const el=$('#live');if(!el||!live)return;
+  const by=chosen(t,live.results),done=Object.values(by),joined=new Set(live.joined),waiting=t.start==='live'&&!t.started,ro=roster(live.members,by);
+  const miss={};done.forEach(r=>(r.missed||[]).forEach(m=>miss[m]=(miss[m]||0)+1));
+  const top=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const rows=ro.map(p=>{const r=by[p.k];
+    if(r)return `<tr><td><b>${esc(p.name)}</b></td><td><span class="tag done">Finished</span>${r.goes>1?` <span class="muted small">${r.goes} goes</span>`:''}</td><td class="n">${r.correct}</td><td class="n">${r.wrong}</td><td class="n">${accuracy(r)}%</td><td class="n">${fmtTime(r.time)}</td><td class="n"><b>${one(r.cpm)}</b></td></tr>`;
+    return `<tr><td><b>${esc(p.name)}</b></td><td>${joined.has(p.k)?`<span class="tag play">${waiting?'Waiting':'Playing'}</span>`:'<span class="tag none">Not joined yet</span>'}</td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td></tr>`;}).join('');
+  const avg=mean(done.map(r=>r.cpm)),acc=mean(done.map(accuracy)),nWait=ro.filter(p=>joined.has(p.k)).length;
+  const startBar=t.start!=='live'?'':waiting?`<div class="card codebox" style="margin-top:12px;border-color:var(--ink)"><div><b>${nWait} of ${ro.length} pupils are waiting.</b><p class="muted small" style="margin:2px 0 0">Everyone begins together when you press Start.${t.late?' Pupils can still join afterwards.':' Pupils who join afterwards will be turned away.'}</p></div><button class="btn" data-act="startTest" data-arg="${t.code}">Start the game for everyone</button></div>`
+    :`<p class="muted small" style="margin:12px 0 0">Started at ${new Date(t.started).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}. ${t.late?'Late entry is allowed.':'Late entry is not allowed.'}</p>`;
+  el.innerHTML=`${startBar}<div class="stats"><div class="stat"><b>${done.length} of ${ro.length}</b><span>pupils finished</span></div><div class="stat"><b>${avg!=null?one(avg):'–'}</b><span>average correct per minute</span></div><div class="stat"><b>${acc!=null?Math.round(acc)+'%':'–'}</b><span>average accuracy</span></div></div>
+  <div class="card tscroll">${ro.length?`<table><tr><th>Pupil</th><th>Status</th><th class="n">Correct</th><th class="n">Slips</th><th class="n">Accuracy</th><th class="n">Time</th><th class="n">Correct per minute</th></tr>${rows}</table>`:'<p class="muted" style="margin:0">No pupils have joined this class yet.</p>'}</div>
+  <h2>Most-missed questions</h2>${top.length?`<div class="missed">${top.map(m=>`<span>${esc(m[0])} <i>${m[1]} pupil${m[1]>1?'s':''}</i></span>`).join('')}</div>`:'<p class="muted">Nothing missed so far.</p>'}`;
+}
+
+/* ---------- tracking ---------- */
+async function viewTrack(){
+  const opts=shown(classes);
+  if(!opts.length){shell('<div class="card"><p class="muted" style="margin:0">Add a class and set a test, and each pupil\'s progress will build up here.</p></div>');return;}
+  if(!opts.find(c=>c.code===track.classId)){track.classId=opts[0].code;track.pupil='';}
+  const cls=opts.find(c=>c.code===track.classId),list=tests.filter(t=>t.classId===cls.code).sort((a,b)=>a.createdAt-b.createdAt);
+  const head=`<div class="row" style="margin:14px 0"><label for="kc">Class</label><select id="kc">${opts.map(c=>`<option value="${c.code}" ${c.code===cls.code?'selected':''}>${esc(c.name)}${mine(c)?'':' ('+esc(c.teacherName||'')+')'}</option>`).join('')}</select>`;
+  shell(head+'</div><p class="muted">Loading results…</p>');
+  let data,members;try{[members,data]=await Promise.all([membersOf(cls.code),Promise.all(list.map(async t=>({t,by:chosen(t,await resultsFor(t.code))})))]);}catch(e){return fail(e);}
+  if(tab!=='track')return;
+  const names={};members.forEach(m=>names[m.uid]=m.name);data.forEach(d=>Object.values(d.by).forEach(r=>{if(!names[key(r)])names[key(r)]=r.name;}));
+  const ids=Object.keys(names).sort((a,b)=>String(names[a]).localeCompare(String(names[b])));
+  if(track.pupil&&!names[track.pupil])track.pupil='';
+  const avg=data.map(d=>mean(Object.values(d.by).map(r=>r.cpm))),pv=track.pupil?data.map(d=>d.by[track.pupil]?d.by[track.pupil].cpm:null):null;
+  const tbl=ids.map(id=>{const v=data.map(d=>d.by[id]?d.by[id].cpm:null),got=v.filter(x=>x!=null);
+    const ch=got.length>1&&got[0]>0?Math.round((got[got.length-1]/got[0]-1)*100):null;
+    return `<tr class="click" data-act="trackPupil" data-arg="${esc(id)}"><td><b>${esc(names[id])}</b></td>${v.map(x=>`<td class="n">${x!=null?one(x):''}</td>`).join('')}<td class="n">${ch!=null?(ch>0?'+':'')+ch+'%':''}</td></tr>`;}).join('');
+  shell(head+`<label for="kp">Pupil</label><select id="kp"><option value="">Class average only</option>${ids.map(id=>`<option value="${esc(id)}" ${id===track.pupil?'selected':''}>${esc(names[id])}</option>`).join('')}</select><button class="btn quiet" data-act="exportClass">Export to Excel</button></div>
+  ${data.length?`<div class="card"><p style="margin:0"><b>Speed in each test</b> <span class="muted small">Correct answers per minute. Higher is faster.</span></p>${chart(data.map(d=>d.t),avg,pv,names[track.pupil]||'')}</div>
+  <h2>Every pupil</h2><div class="card tscroll"><table><tr><th>Pupil</th>${data.map(d=>`<th class="n">${esc(d.t.title)}<br>${fmtDate(d.t.createdAt)}</th>`).join('')}<th class="n">Change, first to latest</th></tr>${tbl}
+  <tr><td><b>Class average</b></td>${avg.map(x=>`<td class="n"><b>${x!=null?one(x):''}</b></td>`).join('')}<td></td></tr></table><p class="muted small" style="margin:10px 0 0">Figures are correct answers per minute. Click a pupil to add them to the graph.</p></div>`
+  :'<div class="card"><p class="muted" style="margin:0">No tests have been set for this class yet.</p></div>'}`);
+  $('#kc').onchange=e=>{track.classId=e.target.value;track.pupil='';viewTrack();};
+  const kp=$('#kp');if(kp)kp.onchange=e=>{track.pupil=e.target.value;viewTrack();};
+  const w=$('.chartwrap');
+  if(w){const tip=$('.tip',w),sh=e=>{const c=e.target.closest('.hit');if(!c){tip.style.display='none';return;}const r=w.getBoundingClientRect(),b=c.getBoundingClientRect();tip.innerHTML=c.dataset.t;tip.style.display='block';tip.style.left=Math.min(r.width-110,Math.max(110,b.left+b.width/2-r.left))+'px';tip.style.top=(b.top+b.height/2-r.top)+'px';};
+    w.addEventListener('pointermove',sh);w.addEventListener('pointerdown',sh);w.addEventListener('pointerleave',()=>tip.style.display='none');}
+}
+function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return(f<1.5?1:f<3?2:f<7?5:10)*p;}
+function chart(ts,avg,pv,pname){
+  const W=900,H=300,m={l:46,r:160,t:18,b:46},all=avg.concat(pv||[]).filter(v=>v!=null);
+  if(!all.length)return '<p class="muted" style="margin:10px 0 0">No results yet.</p>';
+  let lo=Math.min(...all),hi=Math.max(...all);if(hi-lo<4){lo-=2;hi+=2;}const pad=(hi-lo)*.15;lo=Math.max(0,lo-pad);hi+=pad;
+  const X=i=>ts.length===1?(m.l+W-m.r)/2:m.l+i*(W-m.l-m.r)/(ts.length-1),Y=v=>m.t+(hi-v)*(H-m.t-m.b)/(hi-lo),step=niceStep((hi-lo)/4);
+  let g='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#C9D8C6"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#4D675F">${Math.round(v*10)/10}</text>`;
+  const every=Math.ceil(ts.length/8);
+  ts.forEach((t,i)=>{if(i%every===0||i===ts.length-1)g+=`<text x="${X(i)}" y="${H-24}" text-anchor="middle" font-size="12" fill="#4D675F">${fmtDate(t.createdAt)}</text>`;});
+  const lastOf=v=>{for(let i=v.length-1;i>=0;i--)if(v[i]!=null)return Y(v[i]);return null;};
+  const ya=lastOf(avg),yp=pv?lastOf(pv):null,clash=ya!=null&&yp!=null&&Math.abs(ya-yp)<15,up=clash?(yp<=ya?-8:8):0;
+  const series=(vals,col,name,dash,dy)=>{const pts=vals.map((v,i)=>v==null?null:[X(i),Y(v),v,i]).filter(Boolean);if(!pts.length)return '';
+    const last=pts[pts.length-1];
+    return `<polyline fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${dash?' stroke-dasharray="6 5"':''} points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>`+
+      pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${col}" stroke="#FBFDF8" stroke-width="2"/><circle class="hit" cx="${p[0]}" cy="${p[1]}" r="14" fill="transparent" data-t="${esc(`<b>${esc(name)}: ${one(p[2])}</b> per minute<br>${esc(ts[p[3]].title)}, ${fmtDate(ts[p[3]].createdAt)}`)}"/>`).join('')+
+      `<text x="${last[0]+10}" y="${last[1]+4+(dy||0)}" font-size="12" font-weight="700" fill="#16332D">${esc(name.length>13?name.slice(0,12)+'…':name)} ${one(last[2])}</text>`;};
+  return `<div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" role="img" aria-label="Line graph of correct answers per minute in each test">${g}${series(avg,'#2378B5','Class average',false,-up)}${pv?series(pv,'#C8641B',pname,true,up):''}</svg><div class="tip"></div></div>
+  <div class="legend"><span><i style="background:#2378B5"></i>Class average</span>${pv?`<span><i style="background:#C8641B"></i>${esc(pname)} (dashed)</span>`:''}</div>`;
+}
+
+
+/* ---------- admins ---------- */
+async function viewAdmins(msg){
+  shell('<p class="muted">Loading…</p>');
+  let list,teachers;try{[list,teachers]=await Promise.all([db.collection('admins').get(),db.collection('teachers').get()]);}catch(e){return fail(e);}
+  if(tab!=='admins')return;
+  const admins=list.docs.map(d=>d.id).sort(),tname={};teachers.docs.forEach(d=>{const t=d.data();tname[t.email]=t.name;});
+  const rows=admins.map(e=>`<tr><td><b>${esc(tname[e]||'')}</b></td><td>${esc(e)}</td><td class="n">${admins.length>1?`<button class="btn danger" data-act="removeAdmin" data-arg="${esc(e)}">${e===me.email?'Stop being an admin':'Remove'}</button>`:'<span class="muted small">The last admin can\'t be removed</span>'}</td></tr>`).join('');
+  const others=teachers.docs.map(d=>d.data()).filter(t=>admins.indexOf(t.email)<0).sort(byName);
+  shell(`${msg?`<p class="note">${esc(msg)}</p>`:''}<p class="muted" style="margin-top:14px">Admins can see every class, test and pupil, and choose who else is an admin.</p>
+  <div class="card tscroll"><table><tr><th>Name</th><th>Email</th><th></th></tr>${rows}</table></div>
+  <h2>Make someone an admin</h2><form id="af" class="card row">${others.length?`<label for="ae">Teacher</label><select id="ae">${others.map(t=>`<option value="${esc(t.email)}">${esc(t.name)} (${esc(t.email)})</option>`).join('')}</select><button class="btn">Make admin</button>`:'<p class="muted" style="margin:0">Every teacher with an account is already an admin. Teachers appear here once they have created an account.</p>'}</form>`);
+  const f=$('#af');if(f&&others.length)f.onsubmit=async e=>{e.preventDefault();const em=$('#ae').value;try{await db.collection('admins').doc(em).set({addedAt:Date.now()});viewAdmins((tname[em]||em)+' is now an admin.');}catch(err){fail(err);}};
+}
+
+/* ---------- Excel export ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const u16=n=>[n&255,n>>>8&255],u32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];
+  files.forEach(f=>{const name=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data);
+    const loc=new Uint8Array([0x50,0x4B,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)]);
+    parts.push(loc,name,data);
+    cen.push(new Uint8Array([0x50,0x4B,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+    off+=loc.length+name.length+data.length;});
+  const csize=cen.reduce((a,b)=>a+b.length,0);
+  return new Blob([...parts,...cen,new Uint8Array([0x50,0x4B,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(csize),...u32(off),...u16(0)])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xlsx(rows){
+  const col=i=>{let s='';i++;while(i){s=String.fromCharCode(65+(i-1)%26)+s;i=Math.floor((i-1)/26);}return s;};
+  const x=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+  const sheet=rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,ci)=>v===''||v==null?'':typeof v==='number'&&isFinite(v)?`<c r="${col(ci)}${ri+1}"><v>${v}</v></c>`:`<c r="${col(ci)}${ri+1}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`).join('')+'</row>').join('');
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zip([
+    {name:'[Content_Types].xml',text:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'},
+    {name:'_rels/.rels',text:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',text:H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Results" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',text:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
+    {name:'xl/worksheets/sheet1.xml',text:H+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+sheet+'</sheetData></worksheet>'}
+  ]);
+}
+
+const HEAD=['Class','Test','Join code','Date set','Pupil','Finished at','Correct','Slips','Accuracy %','Time (seconds)','Correct per minute','Goes','Missed questions'];
+function testRows(t,results,members){
+  const by=chosen(t,results);
+  return roster(members,by).map(p=>{const r=by[p.k];
+    return r?[t.className,t.title,t.code,fmtDate(t.createdAt,1),p.name,fmtDate(r.at,1),r.correct,r.wrong,accuracy(r),r.time,r.cpm,r.goes,(r.missed||[]).join('; ')]:[t.className,t.title,t.code,fmtDate(t.createdAt,1),p.name,'Not done'];});
+}
+function download(rows,name,head){const a=document.createElement('a');a.href=URL.createObjectURL(xlsx([head||HEAD].concat(rows)));a.download=name.replace(/[^\w\- ]+/g,'').trim()+'.xlsx';document.body.appendChild(a);a.click();a.remove();}
+
+/* ---------- events ---------- */
+async function deleteAll(ref,subs){for(const sub of subs){const s=await ref.collection(sub).get();await Promise.all(s.docs.map(d=>d.ref.delete()));}await ref.delete();}
+const ACT={
+  tab:a=>{tab=a;show();},
+  scope:a=>{scope=a;show();},
+  reload:()=>location.reload(),
+  signout:()=>{stopLive();me=null;auth.signOut();},
+  showLogin:()=>authPage('login'),showSignup:()=>authPage('signup'),
+  verified:async()=>{const u=auth.currentUser;if(!u)return;try{await u.reload();}catch(e){}if(auth.currentUser.emailVerified)enter(auth.currentUser);else verifyPage(u,'That email address has not been confirmed yet. Open the link in the email first.');},
+  resendVerify:async()=>{const u=auth.currentUser;try{await u.sendEmailVerification();verifyPage(u,'A new link is on its way.');}catch(e){verifyPage(u,'Could not send another link yet. Wait a minute and try again.');}},
+  newClass:()=>{stopLive();newClass();},
+  openClass,
+  toggleJoin:async code=>{const c=classes.find(x=>x.code===code);try{await db.collection('classes').doc(code).update({joinOpen:!c.joinOpen});c.joinOpen=!c.joinOpen;openClass(code);}catch(e){fail(e);}},
+  renameClass:async code=>{const c=classes.find(x=>x.code===code),n=prompt('New name for the class',c.name);if(!n||!n.trim())return;try{await db.collection('classes').doc(code).update({name:n.trim()});c.name=n.trim();classes.sort(byName);openClass(code);}catch(e){fail(e);}},
+  deleteClass:async code=>{if(!confirm('Delete this class? Pupils keep their own progress, and tests already set keep their results, but pupils will leave the class.'))return;stopLive();
+    try{await deleteAll(db.collection('classes').doc(code),['members']);classes=classes.filter(x=>x.code!==code);viewClasses('Class deleted.');}catch(e){fail(e);}},
+  refreshClass:()=>{if(live&&live.kind==='class'){const k=live.code,sel=live.sel;openClass(k);if(live)live.sel=sel;}},
+  pickPupil:uid=>{if(!live)return;live.sel=live.sel===uid?null:uid;drawClass(classes.find(x=>x.code===live.code));},
+  moveProgress:async uid=>{const c=classes.find(x=>x.code===live.code),src=$('#mvsrc').value,from=live.users[src],to=live.users[uid];if(!from||!to)return;
+    const k=summary(from.state),fm=live.members.find(x=>x.uid===src),tm=live.members.find(x=>x.uid===uid);
+    if(!confirm(`Move ${fm.username}'s progress (${k.trophies} trophies, ${k.total} correct answers) onto ${tm.username}? Anything ${tm.username} has done so far will be replaced.`))return;
+    try{const st=JSON.parse(JSON.stringify(from.state||{}));st.name=to.name||st.name;
+      const rev=Math.max(from.rev||0,to.rev||0)+1000;
+      await db.collection('users').doc(uid).update({state:st,rev,updatedAt:Date.now()});
+      live.users[uid]=Object.assign({},to,{state:st,rev,updatedAt:Date.now()});
+      if(confirm(`Done. Remove the old account, ${fm.username}, from ${c.name}?`))await removeFromClass(c,src);
+      drawClass(c);}catch(e){fail(e);}},
+  removePupil:async uid=>{const c=classes.find(x=>x.code===live.code),m=live.members.find(x=>x.uid===uid);if(!confirm(`Remove ${m.name} from ${c.name}? Their progress stays in their account.`))return;
+    try{await removeFromClass(c,uid);live.sel=null;drawClass(c);}catch(e){fail(e);}},
+  trackPupil:id=>{track.pupil=track.pupil===id?'':id;viewTrack();},
+  newTest:()=>{stopLive();newTest();},
+  openTest,
+  tbAll:()=>app.querySelectorAll('[name=tb]').forEach(i=>i.checked=true),
+  tbNone:()=>app.querySelectorAll('[name=tb]').forEach(i=>i.checked=false),
+  startTest:async code=>{const t=tests.find(x=>x.code===code);try{const at=Date.now();await db.collection('tests').doc(code).update({started:at});t.started=at;drawLive(t);}catch(e){fail(e);}},
+  toggleTest:async code=>{const t=tests.find(x=>x.code===code);try{await db.collection('tests').doc(code).update({open:!t.open});t.open=!t.open;openTest(code);}catch(e){fail(e);}},
+  deleteTest:async code=>{if(!confirm('Delete this test and all its results? This cannot be undone.'))return;stopLive();
+    try{await deleteAll(db.collection('tests').doc(code),['results','joined']);tests=tests.filter(x=>x.code!==code);delete cache[code];viewTests('Test deleted.');}catch(e){fail(e);}},
+  exportTest:async code=>{const t=tests.find(x=>x.code===code);try{download(testRows(t,await resultsFor(code,true),await membersOf(t.classId)),t.className+' '+t.title+' '+code);}catch(e){fail(e);}},
+  exportClass:async()=>{const c=classes.find(x=>x.code===track.classId),list=tests.filter(t=>t.classId===c.code).sort((a,b)=>a.createdAt-b.createdAt);
+    try{const m=await membersOf(c.code);let rows=[];for(const t of list)rows=rows.concat(testRows(t,await resultsFor(t.code),m));download(rows,c.name+' times table results');}catch(e){fail(e);}},
+  removeAdmin:async em=>{if(!confirm(em===me.email?'Stop being an admin? You will only see your own classes.':'Remove this admin?'))return;
+    try{await db.collection('admins').doc(em).delete();if(em===me.email){me.admin=false;scope='mine';tab='classes';await loadAll();return show('You are no longer an admin.');}viewAdmins('Admin removed.');}catch(e){fail(e);}}
+};
+async function removeFromClass(c,uid){
+  await db.collection('classes').doc(c.code).collection('members').doc(uid).delete();
+  const u=live&&live.users[uid];
+  if(u){const still=(u.classes||[]).filter(x=>x!==c.code&&classes.some(k=>k.code===x&&k.owner===c.owner));
+    const upd={classes:FV().arrayRemove(c.code)};if(!still.length)upd.teachers=FV().arrayRemove(c.owner);
+    try{await db.collection('users').doc(uid).update(upd);}catch(e){}}
+  if(live)delete live.users[uid];
+}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b.dataset.arg);});
+
+if(!window.firebase){
+  app.innerHTML='<div class="box"><h1>Times Table Trails</h1><p style="margin-top:12px">The teacher page needs an internet connection. Check the connection and open the page again.</p></div>';
+}else{
+  firebase.initializeApp(CFG);db=firebase.firestore();auth=firebase.auth();
+  auth.onAuthStateChanged(u=>{stopLive();me=null;if(!u)return authPage('login');enter(u);});
+}
+
+</script>
+</body>
+</html>
